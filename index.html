@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>yurn4it | Resell Shop</title>
+  <style>
+    :root {
+      --bg: #0f1115;
+      --panel: #161a21;
+      --card: #1f2430;
+      --text: #f3f6ff;
+      --muted: #9aa4b5;
+      --accent: #8df2c9;
+      --accent-2: #7cc7ff;
+      --border: #242a36;
+    }
+    * { box-sizing: border-box; }
+    body { font-family: "Helvetica Neue", Arial, sans-serif; margin: 0; padding: 0; background: radial-gradient(circle at 15% 20%, #1c2330, #0f1115 45%), radial-gradient(circle at 80% 10%, #162134, #0f1115 50%), var(--bg); color: var(--text); }
+    header { padding: 24px 16px 18px; border-bottom: 1px solid var(--border); background: rgba(15,17,21,0.7); backdrop-filter: blur(6px); position: sticky; top: 0; z-index: 2; }
+    main { padding: 20px 16px 40px; max-width: 1180px; margin: 0 auto; }
+    h1, h2 { margin: 0 0 12px; }
+    h1 { font-size: 26px; letter-spacing: 0.5px; }
+    h2 { font-size: 18px; }
+    p { margin: 0 0 8px; color: var(--muted); }
+    section { background: var(--panel); padding: 18px; margin-bottom: 16px; border: 1px solid var(--border); border-radius: 12px; }
+    .row { display: flex; gap: 12px; flex-wrap: wrap; }
+    label { display: block; font-weight: bold; margin-bottom: 4px; color: #dbe2f2; font-size: 13px; }
+    input, select, button { padding: 10px 12px; font-size: 14px; border-radius: 8px; border: 1px solid var(--border); background: var(--card); color: var(--text); }
+    input, select { width: 100%; }
+    button { cursor: pointer; transition: transform 0.05s ease, box-shadow 0.1s ease; border-color: transparent; }
+    button:hover { transform: translateY(-1px); box-shadow: 0 4px 14px rgba(0,0,0,0.25); }
+    button.primary { background: linear-gradient(120deg, var(--accent), var(--accent-2)); color: #0c111b; font-weight: bold; }
+    button.ghost { background: transparent; border: 1px solid var(--border); }
+    .products { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+    .card { border: 1px solid var(--border); padding: 14px; background: var(--card); border-radius: 12px; }
+    .muted { color: var(--muted); }
+    .pill { display: inline-block; padding: 2px 10px; border: 1px solid var(--border); font-size: 12px; margin-right: 6px; border-radius: 999px; background: rgba(255,255,255,0.04); }
+    .actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+    .error { color: #ff6b6b; font-weight: bold; }
+    .status { font-size: 13px; color: var(--muted); margin-top: 6px; }
+    .tagline { color: var(--muted); max-width: 720px; }
+    .split { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>yurn4it — streamlined Japan-to-UK flips</h1>
+    <p class="tagline">Track Japan sourcing against UK benchmarks, keep pricing automatic, and let trusted teammates drop new finds without exposing the raw numbers.</p>
+  </header>
+
+  <main>
+    <section>
+      <h2>Controls</h2>
+      <div class="row">
+        <div style="flex: 1 1 200px;">
+          <label for="currency">Display currency</label>
+          <select id="currency">
+            <option value="JPY">JPY</option>
+            <option value="GBP">GBP</option>
+            <option value="USD">USD</option>
+            <option value="EUR">EUR</option>
+          </select>
+        </div>
+        <div style="flex: 1 1 200px;">
+          <label for="brandFilter">Filter by brand</label>
+          <select id="brandFilter">
+            <option value="all">All brands</option>
+          </select>
+        </div>
+        <div style="flex: 1 1 200px;">
+          <label for="sortBy">Sort</label>
+          <select id="sortBy">
+            <option value="brand">Brand (A-Z)</option>
+            <option value="name">Name (A-Z)</option>
+            <option value="price">Price (low-high)</option>
+          </select>
+        </div>
+      </div>
+    </section>
+
+    <section class="split">
+      <div>
+        <h2>Login</h2>
+        <div class="row">
+          <div style="flex: 1 1 220px;">
+            <label for="loginEmail">Email</label>
+            <input id="loginEmail" placeholder="you@yurn4it" />
+          </div>
+          <div style="flex: 1 1 140px;">
+            <label for="loginCode">Access code</label>
+            <input id="loginCode" placeholder="owner / worker code" />
+          </div>
+          <div style="flex: 0 0 120px; align-self: flex-end;">
+            <button class="primary" id="loginButton" style="width: 100%;">Login</button>
+          </div>
+          <div style="flex: 0 0 120px; align-self: flex-end;">
+            <button class="ghost" id="logoutButton" style="width: 100%;">Logout</button>
+          </div>
+        </div>
+        <p class="status" id="loginStatus">Not signed in.</p>
+      </div>
+      <div id="addSection">
+        <h2>Add product (owners/workers)</h2>
+        <div id="addForm" class="row">
+          <div style="flex: 2 1 220px;">
+            <label for="productUrl">Product link (pull price)</label>
+            <input id="productUrl" placeholder="https://example.jp/item" />
+            <button id="pullPrice" class="ghost" style="margin-top: 6px;">Pull from link</button>
+            <div id="pullStatus" class="status"></div>
+          </div>
+          <div style="flex: 1 1 180px;">
+            <label for="brand">Brand</label>
+            <input id="brand" placeholder="Brand" />
+          </div>
+          <div style="flex: 1 1 180px;">
+            <label for="name">Name</label>
+            <input id="name" placeholder="Item name" />
+          </div>
+          <div style="flex: 1 1 160px;">
+            <label for="jpPrice">Japan price (¥)</label>
+            <input id="jpPrice" type="number" min="0" placeholder="12000" />
+          </div>
+          <div style="flex: 1 1 160px;">
+            <label for="ukPrice">UK benchmark (£)</label>
+            <div class="row" style="gap:6px;">
+              <input id="ukPrice" type="number" min="0" placeholder="85" style="flex: 1 1 auto;" />
+              <button id="autoBenchmark" class="ghost" style="flex:0 0 120px;">Auto UK</button>
+            </div>
+            <div id="benchmarkStatus" class="status"></div>
+          </div>
+          <div style="flex: 1 1 140px; align-self: flex-end;">
+            <button id="addProduct" class="primary" style="width: 100%;">Add</button>
+          </div>
+        </div>
+        <div id="addLock" class="status">Login as owner/worker to add items.</div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Catalog</h2>
+      <div class="products" id="products"></div>
+    </section>
+
+    <section>
+      <h2>Payment options</h2>
+      <p class="muted">Pick PayPal or card. Wire your real provider endpoints when ready.</p>
+      <div class="actions">
+        <button class="primary" onclick="alert('Send PayPal invoice link to customer.');">Send PayPal invoice</button>
+        <button class="ghost" onclick="alert('Collect card details via your processor.');">Card checkout</button>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // Static currency rates for demo; plug live FX later.
+    const fxRates = { JPY: 1, GBP: 185, USD: 147, EUR: 160 };
+    const pricePullMocks = {
+      "https://example.jp/sneaker-1": { brand: "Asahi", name: "Runner 01", jpPrice: 12800, ukPrice: 95 },
+      "https://example.jp/bag-2": { brand: "Kumo", name: "Day Pack", jpPrice: 18400, ukPrice: 120 },
+      "https://example.jp/watch-3": { brand: "Sora", name: "Field Watch", jpPrice: 42500, ukPrice: 310 }
+    };
+
+    let products = [
+      { brand: "Asahi", name: "Runner 01", jpPrice: 12800, ukPrice: 95 },
+      { brand: "Kumo", name: "Day Pack", jpPrice: 18400, ukPrice: 120 },
+      { brand: "Sora", name: "Field Watch", jpPrice: 42500, ukPrice: 310 }
+    ];
+
+    const currencySelect = document.getElementById("currency");
+    const brandFilter = document.getElementById("brandFilter");
+    const sortBy = document.getElementById("sortBy");
+    const productsEl = document.getElementById("products");
+    const addLock = document.getElementById("addLock");
+    const addForm = document.getElementById("addForm");
+    const loginEmail = document.getElementById("loginEmail");
+    const loginCode = document.getElementById("loginCode");
+    const loginButton = document.getElementById("loginButton");
+    const logoutButton = document.getElementById("logoutButton");
+    const loginStatus = document.getElementById("loginStatus");
+
+    const productUrl = document.getElementById("productUrl");
+    const pullPriceBtn = document.getElementById("pullPrice");
+    const pullStatus = document.getElementById("pullStatus");
+    const brandInput = document.getElementById("brand");
+    const nameInput = document.getElementById("name");
+    const jpPriceInput = document.getElementById("jpPrice");
+    const ukPriceInput = document.getElementById("ukPrice");
+    const addProductBtn = document.getElementById("addProduct");
+    const autoBenchmarkBtn = document.getElementById("autoBenchmark");
+    const benchmarkStatus = document.getElementById("benchmarkStatus");
+
+    const JUICE_YEN = 9000;
+    const mockAuth = {
+      "owner@yurn4it": { role: "owner", code: "owner123" },
+      "worker@yurn4it": { role: "worker", code: "worker123" }
+    };
+    let currentUser = { role: "viewer", email: null };
+
+    function yenToCurrency(yen, currency) {
+      const rate = fxRates[currency];
+      return yen / rate;
+    }
+
+    function formatCurrency(amount, currency) {
+      const symbol = currency === "JPY" ? "¥" : currency === "GBP" ? "£" : currency === "USD" ? "$" : "€";
+      return `${symbol}${amount.toFixed(2)}`;
+    }
+
+    function calcDisplayPrice(item, currency) {
+      const withJuice = item.jpPrice + JUICE_YEN;
+      const converted = yenToCurrency(withJuice, currency);
+      return { withJuice, converted };
+    }
+
+    function refreshBrands() {
+      const brands = Array.from(new Set(products.map(p => p.brand))).sort();
+      brandFilter.innerHTML = '<option value="all">All brands</option>' + brands.map(b => `<option value="${b}">${b}</option>`).join("");
+    }
+
+    function renderProducts() {
+      const selectedBrand = brandFilter.value;
+      const currency = currencySelect.value;
+      const sort = sortBy.value;
+      let list = [...products];
+
+      list = selectedBrand === "all" ? list : list.filter(p => p.brand === selectedBrand);
+
+      list.sort((a, b) => {
+        if (sort === "brand") return a.brand.localeCompare(b.brand);
+        if (sort === "name") return a.name.localeCompare(b.name);
+        if (sort === "price") return (a.jpPrice + JUICE_YEN) - (b.jpPrice + JUICE_YEN);
+        return 0;
+      });
+
+      productsEl.innerHTML = list.map(item => {
+        const { withJuice, converted } = calcDisplayPrice(item, currency);
+        const ukInYen = item.ukPrice * (fxRates.JPY / fxRates.GBP);
+        const diff = converted - yenToCurrency(ukInYen, currency);
+        const diffLabel = diff >= 0 ? `+${formatCurrency(Math.abs(diff), currency)} vs UK` : `-${formatCurrency(Math.abs(diff), currency)} vs UK`;
+        const ukDisplay = formatCurrency(yenToCurrency(ukInYen, currency), currency);
+        return `
+          <div class="card">
+            <div><span class="pill">${item.brand}</span><span class="pill muted">${currency}</span></div>
+            <h3 style="margin: 8px 0 4px;">${item.name}</h3>
+            <p class="muted">Benchmarked against UK listing.</p>
+            <p style="font-size: 22px; margin: 8px 0;">${formatCurrency(converted, currency)}</p>
+            <p class="muted">UK benchmark: ${ukDisplay} | Gap: ${diffLabel}</p>
+            <div class="actions">
+              <button class="primary" onclick="alert('Reserve via PayPal for ${item.name}.');">PayPal</button>
+              <button class="ghost" onclick="alert('Reserve via card for ${item.name}.');">Card</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function gateAddForm() {
+      const canEdit = currentUser.role === "owner" || currentUser.role === "worker";
+      addForm.style.display = canEdit ? "flex" : "none";
+      addLock.style.display = canEdit ? "none" : "block";
+    }
+
+    async function fetchProductLookup({ url, name }) {
+      const resp = await fetch("/api/product-lookup", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ url, name })
+      });
+      if (!resp.ok) throw new Error("lookup failed");
+      return resp.json();
+    }
+
+    async function fetchBenchmark(query) {
+      const resp = await fetch("/api/benchmark", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ query })
+      });
+      if (!resp.ok) throw new Error("benchmark failed");
+      return resp.json();
+    }
+
+    pullPriceBtn.addEventListener("click", () => {
+      const url = productUrl.value.trim();
+      if (!url) {
+        pullStatus.textContent = "Enter a product link first.";
+        pullStatus.className = "error";
+        return;
+      }
+      pullStatus.textContent = "Looking up…";
+      pullStatus.className = "status";
+      pullPriceBtn.disabled = true;
+      fetchProductLookup({ url, name: nameInput.value })
+        .then((data) => {
+          if (data.product) {
+            brandInput.value = data.product.brand || brandInput.value;
+            nameInput.value = data.product.name || nameInput.value;
+            jpPriceInput.value = data.product.jpPrice || jpPriceInput.value;
+            ukPriceInput.value = data.product.ukPrice || ukPriceInput.value;
+            pullStatus.textContent = data.note ? "Mocked lookup loaded." : "Lookup loaded.";
+            pullStatus.className = "status";
+          } else {
+            pullStatus.textContent = "No result; fill manually.";
+            pullStatus.className = "status";
+          }
+        })
+        .catch(() => {
+          const data = pricePullMocks[url];
+          if (data) {
+            brandInput.value = data.brand;
+            nameInput.value = data.name;
+            jpPriceInput.value = data.jpPrice;
+            ukPriceInput.value = data.ukPrice;
+            pullStatus.textContent = "Loaded from local mock.";
+            pullStatus.className = "status";
+          } else {
+            pullStatus.textContent = "Lookup failed; fill manually.";
+            pullStatus.className = "error";
+          }
+        })
+        .finally(() => {
+          pullPriceBtn.disabled = false;
+        });
+    });
+
+    addProductBtn.addEventListener("click", () => {
+      const brand = brandInput.value.trim();
+      const name = nameInput.value.trim();
+      const jpPrice = Number(jpPriceInput.value);
+      const ukPrice = Number(ukPriceInput.value);
+      if (!brand || !name || !jpPrice || !ukPrice) {
+        alert("Please fill brand, name, and both prices.");
+        return;
+      }
+      products.push({ brand, name, jpPrice, ukPrice });
+      brandInput.value = "";
+      nameInput.value = "";
+      jpPriceInput.value = "";
+      ukPriceInput.value = "";
+      productUrl.value = "";
+      pullStatus.textContent = "";
+      refreshBrands();
+      renderProducts();
+    });
+
+    autoBenchmarkBtn.addEventListener("click", () => {
+      const query = [brandInput.value, nameInput.value].filter(Boolean).join(" ").trim();
+      if (!query) {
+        benchmarkStatus.textContent = "Enter brand/name first.";
+        benchmarkStatus.className = "error";
+        return;
+      }
+      benchmarkStatus.textContent = "Searching UK benchmark…";
+      benchmarkStatus.className = "status";
+      autoBenchmarkBtn.disabled = true;
+      fetchBenchmark(query)
+        .then((data) => {
+          if (data.benchmark) {
+            ukPriceInput.value = data.benchmark.priceGBP;
+            benchmarkStatus.textContent = `Found: £${data.benchmark.priceGBP.toFixed ? data.benchmark.priceGBP.toFixed(2) : data.benchmark.priceGBP}`;
+            benchmarkStatus.className = "status";
+          } else {
+            benchmarkStatus.textContent = "No benchmark found.";
+            benchmarkStatus.className = "status";
+          }
+        })
+        .catch(() => {
+          benchmarkStatus.textContent = "Benchmark lookup failed.";
+          benchmarkStatus.className = "error";
+        })
+        .finally(() => {
+          autoBenchmarkBtn.disabled = false;
+        });
+    });
+
+    currencySelect.addEventListener("change", renderProducts);
+    brandFilter.addEventListener("change", renderProducts);
+    sortBy.addEventListener("change", renderProducts);
+
+    loginButton.addEventListener("click", () => {
+      const email = loginEmail.value.trim().toLowerCase();
+      const code = loginCode.value.trim();
+      const account = mockAuth[email];
+      if (account && account.code === code) {
+        currentUser = { role: account.role, email };
+        loginStatus.textContent = `Signed in as ${email} (${account.role}).`;
+        loginStatus.className = "status";
+        gateAddForm();
+      } else {
+        loginStatus.textContent = "Access denied. Use owner/worker test accounts or wire real auth.";
+        loginStatus.className = "error";
+      }
+    });
+
+    logoutButton.addEventListener("click", () => {
+      currentUser = { role: "viewer", email: null };
+      loginStatus.textContent = "Not signed in.";
+      loginStatus.className = "status";
+      gateAddForm();
+    });
+
+    // Initial render
+    gateAddForm();
+    refreshBrands();
+    renderProducts();
+  </script>
+</body>
+</html>
